@@ -10,6 +10,11 @@ from zeroday.policy.approvals import (
     ApprovalManager,
     ApprovalRequest,
     ApprovalStatus,
+    compute_action_hash,
+)
+from zeroday.policy.gateway import (
+    GatewayDecision,
+    PolicyEnforcementGateway,
 )
 from zeroday.policy.kill_switch import (
     GLOBAL_KILL_SWITCH,
@@ -46,6 +51,9 @@ __all__ = [
     "ApprovalManager",
     "ApprovalRequest",
     "ApprovalStatus",
+    "compute_action_hash",
+    "GatewayDecision",
+    "PolicyEnforcementGateway",
     "KillCondition",
     "KillSwitch",
     "KillSwitchEvent",

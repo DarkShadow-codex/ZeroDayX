@@ -1,12 +1,15 @@
-"""Human Approval System for ZeroDay v2.0.
+"""Human Approval System for ZeroDay v2.0 / ZeroDayX.
 
-Provides deterministic approval gating for HIGH risk or destructive actions.
+Provides deterministic approval gating for HIGH risk or destructive actions,
+cryptographic action hashing, single-use token binding, and expiration checks.
 """
 
 from __future__ import annotations
 
 import asyncio
 import enum
+import hashlib
+import json
 import logging
 import time
 import uuid
@@ -15,6 +18,13 @@ from typing import Any
 
 
 logger = logging.getLogger(__name__)
+
+
+def compute_action_hash(tool: str, target: str, args: dict[str, Any] | None = None) -> str:
+    """Compute a deterministic cryptographic SHA-256 hash for an action binding."""
+    norm_args = json.dumps(args or {}, sort_keys=True, separators=(",", ":"))
+    payload = f"{tool.strip()}:{target.strip()}:{norm_args}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 class ApprovalStatus(enum.Enum):
@@ -35,11 +45,14 @@ class ApprovalRequest:
     risk: str  # "HIGH", "MEDIUM"
     target: str
     reason: str
+    action_hash: str = ""
     status: ApprovalStatus = ApprovalStatus.PENDING
     timestamp: float = field(default_factory=time.time)
+    expires_at: float | None = None
     resolved_at: float | None = None
     resolved_by: str | None = None
     denial_reason: str | None = None
+    used_at: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -50,11 +63,14 @@ class ApprovalRequest:
             "risk": self.risk,
             "target": self.target,
             "reason": self.reason,
+            "action_hash": self.action_hash,
             "status": self.status.value,
             "timestamp": self.timestamp,
+            "expires_at": self.expires_at,
             "resolved_at": self.resolved_at,
             "resolved_by": self.resolved_by,
             "denial_reason": self.denial_reason,
+            "used_at": self.used_at,
         }
 
 
@@ -65,7 +81,6 @@ class ApprovalManager:
         self.default_timeout_s = default_timeout_s
         self._requests: dict[str, ApprovalRequest] = {}
         self._events: dict[str, asyncio.Event] = {}
-        self._lock = asyncio.Lock()
 
     def create_request(
         self,
@@ -76,8 +91,14 @@ class ApprovalManager:
         risk: str,
         target: str,
         reason: str,
+        action_hash: str = "",
+        expires_in_s: float | None = None,
     ) -> ApprovalRequest:
         approval_id = f"APPR-{uuid.uuid4().hex[:8]}"
+        now = time.time()
+        lifetime = expires_in_s if expires_in_s is not None else self.default_timeout_s
+        expires_at = now + lifetime if lifetime > 0 else None
+
         req = ApprovalRequest(
             approval_id=approval_id,
             scan_id=scan_id,
@@ -86,6 +107,9 @@ class ApprovalManager:
             risk=risk,
             target=target,
             reason=reason,
+            action_hash=action_hash,
+            timestamp=now,
+            expires_at=expires_at,
         )
         self._requests[approval_id] = req
         self._events[approval_id] = asyncio.Event()
@@ -129,6 +153,13 @@ class ApprovalManager:
         req = self._requests.get(approval_id)
         if not req or req.status != ApprovalStatus.PENDING:
             return False
+        # Check if already expired before approving
+        if req.expires_at is not None and time.time() > req.expires_at:
+            req.status = ApprovalStatus.TIMED_OUT
+            req.resolved_at = time.time()
+            req.resolved_by = "system_timeout"
+            return False
+
         req.status = ApprovalStatus.APPROVED
         req.resolved_at = time.time()
         req.resolved_by = resolved_by
@@ -156,6 +187,41 @@ class ApprovalManager:
             event.set()
         logger.info("Approval %s DENIED by %s (%s)", approval_id, resolved_by, denial_reason)
         return True
+
+    def verify_and_consume(self, approval_id: str, action_hash: str = "") -> tuple[bool, str]:
+        """Verify an approval token's status, expiration, and action binding, then consume it.
+
+        Enforces single-use token consumption and bound action integrity.
+        """
+        req = self._requests.get(approval_id)
+        if not req:
+            return False, f"Approval request {approval_id} does not exist"
+
+        # Check if already consumed (single-use token protection)
+        if req.used_at is not None:
+            return False, f"Approval token {approval_id} has already been consumed at {req.used_at}"
+
+        # Check expiration
+        now = time.time()
+        if req.expires_at is not None and now > req.expires_at:
+            req.status = ApprovalStatus.TIMED_OUT
+            return False, f"Approval token {approval_id} has expired (expired at {req.expires_at}, current: {now})"
+
+        # Check status
+        if req.status != ApprovalStatus.APPROVED:
+            return False, f"Approval token {approval_id} is not approved (current status: {req.status.value})"
+
+        # Check action hash binding
+        if req.action_hash and action_hash and req.action_hash != action_hash:
+            return False, (
+                f"Action binding mismatch: token is bound to hash {req.action_hash[:12]}..., "
+                f"attempted action hash is {action_hash[:12]}..."
+            )
+
+        # Consume token
+        req.used_at = now
+        logger.info("Approval token %s consumed for action hash %s", approval_id, action_hash[:12] if action_hash else "none")
+        return True, "Approval token successfully verified and consumed"
 
     def get_pending_requests(self) -> list[ApprovalRequest]:
         return [r for r in self._requests.values() if r.status == ApprovalStatus.PENDING]

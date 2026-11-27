@@ -1,0 +1,42 @@
+[
+  {
+    "Description": "AWS Access Key",
+    "StartLine": 12,
+    "EndLine": 12,
+    "StartColumn": 18,
+    "EndColumn": 38,
+    "Match": "AKIAIOSFODNN7EXAMPLE",
+    "Secret": "AKIAIOSFODNN7EXAMPLE",
+    "File": "config/aws_credentials.env",
+    "SymlinkFile": "",
+    "Commit": "d9812e3fa87114b097b",
+    "Entropy": 3.75,
+    "Author": "dev@zeroday.internal",
+    "Email": "dev@zeroday.internal",
+    "Date": "2026-01-15T10:00:00Z",
+    "Message": "Add development deployment credentials",
+    "Tags": ["key", "AWS"],
+    "RuleID": "aws-access-token",
+    "Fingerprint": "aws-access-token:config/aws_credentials.env:12"
+  },
+  {
+    "Description": "Generic High-Entropy Secret / API Key",
+    "StartLine": 24,
+    "EndLine": 24,
+    "StartColumn": 15,
+    "EndColumn": 55,
+    "Match": "api_key = \"sec_prod_99f18a24c1e0984ba176c\"",
+    "Secret": "sec_prod_99f18a24c1e0984ba176c",
+    "File": "services/payment.py",
+    "SymlinkFile": "",
+    "Commit": "a1834f801bcde",
+    "Entropy": 4.12,
+    "Author": "sec-ops@zeroday.internal",
+    "Email": "sec-ops@zeroday.internal",
+    "Date": "2026-02-01T14:30:00Z",
+    "Message": "Configure Stripe client",
+    "Tags": ["api-key", "payment"],
+    "RuleID": "generic-api-key",
+    "Fingerprint": "generic-api-key:services/payment.py:24"
+  }
+]

@@ -7,6 +7,7 @@ import {
   Mail,
   LogOut,
   ChevronsUpDown,
+  Shield,
 } from "lucide-react";
 import { LuGitPullRequestArrow } from "react-icons/lu";
 import { VscExtensions } from "react-icons/vsc";
@@ -233,6 +234,12 @@ export default function Sidebar({
               label="Pentest Overview"
               active={view === "overview"}
               onClick={() => onSelectView("overview")}
+            />
+            <NavItem
+              icon={<Shield className="h-4 w-4 text-blue-400" />}
+              label="Security Tools"
+              active={view === "security_tools"}
+              onClick={() => onSelectView("security_tools")}
             />
             <NavItem
               icon={<AlertTriangle className="h-4 w-4" />}

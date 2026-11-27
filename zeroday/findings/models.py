@@ -30,6 +30,17 @@ class FindingStatus(enum.Enum):
     REOPENED = "reopened"
 
 
+class CandidateState(enum.Enum):
+    """ZeroDayX candidate-to-confirmed finding state machine states."""
+
+    CANDIDATE = "candidate"
+    OBSERVED = "observed"
+    VALIDATION_PENDING = "validation_pending"
+    CONFIRMED = "confirmed"
+    INCONCLUSIVE = "inconclusive"
+    REJECTED = "rejected"
+
+
 @dataclass
 class PoCSpec:
     """Proof-of-concept reproduction specification."""

@@ -1,0 +1,58 @@
+{
+  "version": "1.60.0",
+  "results": [
+    {
+      "check_id": "python.lang.security.injection.sql.sql-injection-format-string",
+      "path": "app/database/queries.py",
+      "start": {
+        "line": 45,
+        "col": 9
+      },
+      "end": {
+        "line": 45,
+        "col": 82
+      },
+      "extra": {
+        "message": "Found user-controlled data formatted directly into a SQL query string. Use parameterized queries instead.",
+        "metadata": {
+          "cwe": [
+            "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+          ],
+          "owasp": [
+            "A03:2021 - Injection"
+          ],
+          "confidence": "HIGH"
+        },
+        "severity": "ERROR",
+        "lines": "    cursor.execute(f\"SELECT * FROM users WHERE username = '{username}'\")"
+      }
+    },
+    {
+      "check_id": "python.lang.security.deserialization.pickle.avoid-pickle",
+      "path": "app/handlers/session.py",
+      "start": {
+        "line": 88,
+        "col": 12
+      },
+      "end": {
+        "line": 88,
+        "col": 42
+      },
+      "extra": {
+        "message": "Avoid using pickle for deserializing untrusted data. Use JSON or signed payloads.",
+        "metadata": {
+          "cwe": [
+            "CWE-502: Deserialization of Untrusted Data"
+          ],
+          "owasp": [
+            "A08:2021 - Software and Data Integrity Failures"
+          ],
+          "confidence": "HIGH"
+        },
+        "severity": "WARNING",
+        "lines": "    session_data = pickle.loads(raw_cookie)"
+      }
+    }
+  ],
+  "errors": []
+}

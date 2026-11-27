@@ -119,6 +119,37 @@ Designed to investigate vulnerabilities such as:
 * Security misconfigurations
 * Business-logic vulnerabilities
 
+---
+
+# 🛡️ Dedicated Security Tools Workspace (Model-Free & Deterministic)
+
+ZeroDayX features a standalone **Security Tools Workspace** where individual cybersecurity engines operate independently without requiring an AI model or cloud API keys:
+
+* **Static Analysis (SAST)**: `Semgrep` static source-code analysis with rule-based flaw detection and CWE classification.
+* **Secret Detection**: `Gitleaks` automated discovery of hardcoded credentials, API keys, private keys, and tokens.
+* **Dependency SCA**: `OSV-Scanner` dependency analysis against the Google Open Source Vulnerabilities database.
+* **Container Security**: `Trivy` container image, OS package, and filesystem vulnerability scanning.
+* **Infrastructure-as-Code**: `Checkov` security auditing for Terraform, Kubernetes manifests, and Dockerfiles.
+* **Dynamic Web Assessment**: `Nuclei` template-driven vulnerability probes with strict scope validation.
+* **API / Proxy Assessment**: `OWASP ZAP` dynamic testing for missing security headers, cookie flags, and injection points.
+
+### Key Invariants:
+1. **Isolated Execution**: Commands are executed via argument arrays with strict `shell=False`. Arbitrary shell access is never exposed to AI agents.
+2. **Fail-Closed Scope Policy**: RFC 1918 private IPs, link-local addresses (`169.254.169.254`), and unauthorized domains are blocked by default.
+3. **Automated Secret Scrubbing**: All evidence snippets are scrubbed of credentials (AWS keys, JWTs, bearer tokens) before persistence or display.
+4. **Deterministic Fingerprinting**: Findings are hashed via SHA-256 for cross-scan deduplication.
+5. **Coverage Intelligence**: Transparent status tracking across the 7 security pillars (`tested`, `partially_tested`, `not_tested`, `blocked`, `error`).
+6. **OASIS SARIF 2.1.0 & Markdown Exports**: Native export into industry-standard SARIF for GitHub Advanced Security and CI pipelines.
+
+### Running Security Tools Assessments:
+```bash
+# Run the complete test suite (70 tests passing)
+uv run pytest
+
+# Launch the interactive Web Viewer (React SPA + REST API)
+uv run python -m zeroday.interface.viewer.server
+```
+
 > Vulnerability support depends on the configured tools, agent capabilities, target environment, and validation logic.
 
 ### 🔌 API Security Testing

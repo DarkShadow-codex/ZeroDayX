@@ -45,8 +45,9 @@ import { RunDetails } from "@/components/RunDetails";
 import { TrustToast } from "@/components/TrustToast";
 import FeedbackView from "@/components/FeedbackView";
 import { ProInlineCta } from "@/components/ProCta";
+import SecurityToolsView from "@/components/tools/SecurityToolsView";
 
-export type View = "overview" | "issues" | "agents" | "history" | "email" | "feedback";
+export type View = "overview" | "security_tools" | "issues" | "agents" | "history" | "email" | "feedback";
 
 const TRUST_BANNER =
   "Your findings stay on your machine. They're rendered here locally in your browser and never uploaded or stored by ZeroDay.";
@@ -338,7 +339,9 @@ export default function App() {
             key={`${activeRun ?? "launched"}:${view}:${selectedId ?? ""}`}
             className="animate-page-in space-y-6"
           >
-          {view === "email" ? (
+          {view === "security_tools" ? (
+            <SecurityToolsView />
+          ) : view === "email" ? (
             <EmailReportView
               activeRun={activeRun}
               auth={auth}

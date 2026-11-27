@@ -185,8 +185,7 @@ def test_action_policy_engine_risk():
     assert http_del.requires_approval
 
 
-@pytest.mark.asyncio
-async def test_approval_manager():
+def test_approval_manager():
     manager = ApprovalManager(default_timeout_s=5.0)
     req = manager.create_request(
         scan_id="scan-1",
@@ -559,14 +558,13 @@ def test_remediation_and_regression_engine():
 # ============================================================================
 
 
-@pytest.mark.asyncio
-async def test_orchestration_and_coordination_bus():
+def test_orchestration_and_coordination_bus():
     bus = CoordinationBus()
     received_events = []
 
     bus.subscribe("finding.created", received_events.append)
 
-    await bus.publish(
+    bus.publish_sync(
         "finding.created",
         scan_id="scan-123",
         agent_id="web",

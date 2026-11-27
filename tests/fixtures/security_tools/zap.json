@@ -1,0 +1,63 @@
+{
+  "@version": "2.14.0",
+  "@generated": "2026-02-10T13:00:00Z",
+  "site": [
+    {
+      "@name": "https://app.example.com",
+      "@host": "app.example.com",
+      "@port": "443",
+      "@ssl": "true",
+      "alerts": [
+        {
+          "pluginid": "10038",
+          "alertRef": "10038",
+          "alert": "Content Security Policy (CSP) Header Not Set",
+          "name": "Content Security Policy (CSP) Header Not Set",
+          "riskcode": "2",
+          "confidence": "3",
+          "riskdesc": "Medium (High)",
+          "desc": "Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross-Site Scripting (XSS) and data injection attacks.",
+          "instances": [
+            {
+              "uri": "https://app.example.com/",
+              "method": "GET",
+              "param": "",
+              "attack": "",
+              "evidence": ""
+            }
+          ],
+          "count": "1",
+          "solution": "Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.",
+          "otherinfo": "",
+          "reference": "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP",
+          "cweid": "693",
+          "wascid": "15",
+          "sourceid": "1"
+        },
+        {
+          "pluginid": "10054",
+          "alertRef": "10054",
+          "alert": "Cookie Without SameSite Attribute",
+          "name": "Cookie Without SameSite Attribute",
+          "riskcode": "1",
+          "confidence": "2",
+          "riskdesc": "Low (Medium)",
+          "desc": "A cookie has been set without the SameSite attribute, which allows the cookie to be sent in cross-site requests.",
+          "instances": [
+            {
+              "uri": "https://app.example.com/api/session",
+              "method": "POST",
+              "param": "session_id",
+              "attack": "",
+              "evidence": "Set-Cookie: session_id=abc12345"
+            }
+          ],
+          "count": "1",
+          "solution": "Ensure that the SameSite attribute is set to 'lax' or 'strict' for all session cookies.",
+          "cweid": "1275",
+          "wascid": "13"
+        }
+      ]
+    }
+  ]
+}

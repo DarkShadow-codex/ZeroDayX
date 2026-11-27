@@ -1,0 +1,52 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "requirements.txt",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "cryptography",
+            "version": "41.0.2",
+            "ecosystem": "PyPI"
+          },
+          "vulnerabilities": [
+            {
+              "id": "GHSA-v8gr-m533-ghj9",
+              "aliases": [
+                "CVE-2023-49083"
+              ],
+              "summary": "cryptography vulnerable to NULL-dereference when loading PKCS7 certificates",
+              "details": "A NULL pointer dereference bug exists in `cryptography.x509.load_pem_pkcs7_certificates` that can cause a Denial of Service attack when parsing malformed certificates.",
+              "database_specific": {
+                "severity": "HIGH"
+              }
+            }
+          ]
+        },
+        {
+          "package": {
+            "name": "aiohttp",
+            "version": "3.8.4",
+            "ecosystem": "PyPI"
+          },
+          "vulnerabilities": [
+            {
+              "id": "GHSA-5824-cm3x-3c38",
+              "aliases": [
+                "CVE-2023-49081"
+              ],
+              "summary": "HTTP request smuggling in aiohttp",
+              "details": "Client-side request smuggling due to lack of header validation in HTTP parser.",
+              "database_specific": {
+                "severity": "MEDIUM"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

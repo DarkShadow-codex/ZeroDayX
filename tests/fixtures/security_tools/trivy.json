@@ -1,0 +1,32 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "zerodayx-backend:v1.0.0",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "zerodayx-backend:v1.0.0 (alpine 3.18.2)",
+      "Class": "os-pkgs",
+      "Type": "alpine",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2023-5363",
+          "PkgName": "openssl",
+          "InstalledVersion": "3.1.1-r1",
+          "FixedVersion": "3.1.1-r2",
+          "Severity": "CRITICAL",
+          "Title": "OpenSSL: Incorrect cipher key & IV length processing in EVP_EncryptInit_ex2",
+          "Description": "Issue in processing of cipher key and IV length can lead to truncated cryptographic security."
+        },
+        {
+          "VulnerabilityID": "CVE-2023-38039",
+          "PkgName": "curl",
+          "InstalledVersion": "8.1.2-r0",
+          "FixedVersion": "8.1.2-r1",
+          "Severity": "HIGH",
+          "Title": "curl: HTTP headers size overflow",
+          "Description": "libcurl does not properly check the size of incoming HTTP response headers causing denial of service."
+        }
+      ]
+    }
+  ]
+}

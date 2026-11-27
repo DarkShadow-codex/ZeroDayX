@@ -32,10 +32,36 @@ wheels/
 venv/
 env/
 ENV/
-.env
 .venv
 pip-log.txt
 pip-delete-this-directory.txt
+
+# Environment & Credentials (never commit secrets; keep .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*credentials*.json
+*credentials*.yaml
+*credentials*.yml
+*credentials*.toml
+credentials.env
+secrets.json
+secrets.yaml
+secrets.yml
+secrets.toml
+.secrets/
+*.secret
+auth.json
+token.json
+.zeroday/
 
 # IDE
 .idea/

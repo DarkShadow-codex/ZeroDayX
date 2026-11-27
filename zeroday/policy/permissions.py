@@ -265,6 +265,22 @@ DEFAULT_AGENT_CAPABILITIES: dict[str, AgentCapabilities] = {
         filesystem_write=False,
         destructive_actions=False,
     ),
+    "api_auth_verifier": AgentCapabilities(
+        agent_name="api_auth_verifier",
+        allowed_tools=["http", "proxy", "shell", "repeat_request"],
+        network_outbound=True,
+        filesystem_read=True,
+        filesystem_write=True,
+        destructive_actions=False,
+    ),
+    "adapter_runner": AgentCapabilities(
+        agent_name="adapter_runner",
+        allowed_tools=["nmap", "nuclei", "shell", "http"],
+        network_outbound=True,
+        filesystem_read=True,
+        filesystem_write=True,
+        destructive_actions=False,
+    ),
     "container": AgentCapabilities(
         agent_name="container",
         allowed_tools=[

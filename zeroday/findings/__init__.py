@@ -3,10 +3,13 @@
 from zeroday.findings.deduplicator import FindingDeduplicator
 from zeroday.findings.evidence import EvidenceVault
 from zeroday.findings.lifecycle import (
+    CandidateLifecycleManager,
+    CandidateTransitionRecord,
     FindingLifecycleManager,
     InvalidFindingTransitionError,
 )
 from zeroday.findings.models import (
+    CandidateState,
     Finding,
     FindingSeverity,
     FindingStatus,
@@ -17,6 +20,9 @@ from zeroday.findings.validator import FindingValidator, ValidationStep
 
 
 __all__ = [
+    "CandidateLifecycleManager",
+    "CandidateState",
+    "CandidateTransitionRecord",
     "EvidenceVault",
     "Finding",
     "FindingDeduplicator",

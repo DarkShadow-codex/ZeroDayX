@@ -119,7 +119,20 @@ class ActionPolicyEngine:
                     )
 
         # High-risk commands
-        high_risk_cmds = ("dropdb", "rmdir", "del", "format", "iptables -F", "ufw disable")
+        high_risk_cmds = (
+            "dropdb",
+            "drop_database",
+            "drop",
+            "rmdir",
+            "del",
+            "format",
+            "iptables -F",
+            "ufw disable",
+            "rm -rf",
+            "rm -r",
+            "service",
+            "systemctl",
+        )
         for high_cmd in high_risk_cmds:
             if high_cmd in cmd_clean.lower():
                 return ActionPolicyDecision(

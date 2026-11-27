@@ -39,7 +39,12 @@ class CoordinationBus:
     def __init__(self) -> None:
         self._handlers: dict[str, list[EventHandler]] = defaultdict(list)
         self._history: list[Event] = []
-        self._lock = asyncio.Lock()
+        self._lock: asyncio.Lock | None = None
+
+    def _get_lock(self) -> asyncio.Lock:
+        if self._lock is None:
+            self._lock = asyncio.Lock()
+        return self._lock
 
     def subscribe(self, event_type: str, handler: EventHandler) -> None:
         self._handlers[event_type].append(handler)
@@ -60,7 +65,7 @@ class CoordinationBus:
             payload=payload or {},
         )
 
-        async with self._lock:
+        async with self._get_lock():
             self._history.append(event)
 
         # Dispatch to specific listeners and wildcard listeners
@@ -73,6 +78,31 @@ class CoordinationBus:
             except Exception:
                 logger.exception("Error in event handler for %s", event_type)
 
+        return event
+
+    def publish_sync(
+        self,
+        event_type: str,
+        *,
+        scan_id: str = "",
+        agent_id: str = "system",
+        payload: dict[str, Any] | None = None,
+    ) -> Event:
+        """Synchronously publish an event without requiring an active async event loop."""
+        event = Event(
+            event_id=f"EVT-{uuid.uuid4().hex[:12]}",
+            scan_id=scan_id,
+            event_type=event_type,
+            agent_id=agent_id,
+            payload=payload or {},
+        )
+        self._history.append(event)
+        listeners = list(self._handlers.get(event_type, [])) + list(self._handlers.get("*", []))
+        for handler in listeners:
+            try:
+                handler(event)
+            except Exception:
+                logger.exception("Error in event handler for %s", event_type)
         return event
 
     def get_history(
